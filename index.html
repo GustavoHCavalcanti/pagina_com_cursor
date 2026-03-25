@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Formulário — prática Cursor</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <h1>Contato rápido</h1>
+        <p class="sub">
+          Projeto para você pedir mudanças ao Cursor: cores, campos, validação, etc.
+        </p>
+
+        <form id="form" novalidate>
+          <div class="row">
+            <div class="field">
+              <label for="nome">Nome</label>
+              <input id="nome" name="nome" type="text" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="email">E-mail</label>
+              <input id="email" name="email" type="email" autocomplete="email" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="assunto">Assunto</label>
+            <select id="assunto" name="assunto" required>
+              <option value="">Escolha…</option>
+              <option value="duvida">Dúvida</option>
+              <option value="sugestao">Sugestão</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="mensagem">Mensagem</label>
+            <textarea id="mensagem" name="mensagem" required placeholder="Escreva algo para testar o formulário…"></textarea>
+          </div>
+
+          <button type="submit">Enviar e ver confirmação</button>
+        </form>
+
+        <p class="hint">
+          Servidor local (PowerShell): na pasta do projeto,
+          <code>python -m http.server 8080</code>
+          — depois abra <code>http://localhost:8080</code>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      var STORAGE_KEY = "praticaCursorUltimoEnvio";
+
+      var form = document.getElementById("form");
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        var data = new FormData(form);
+        var payload = {
+          nome: String(data.get("nome") || "").trim(),
+          email: String(data.get("email") || "").trim(),
+          assunto: String(data.get("assunto") || ""),
+          mensagem: String(data.get("mensagem") || "").trim(),
+          enviadoEm: new Date().toISOString(),
+        };
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          /* storage cheio ou modo privado */
+        }
+        window.location.href = "obrigado.html";
+      });
+    </script>
+  </body>
+</html>

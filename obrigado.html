@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mensagem recebida — prática Cursor</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="wrap wrap-wide">
+      <div class="card">
+        <p class="badge" id="badge">Enviado</p>
+        <h1 id="titulo">Obrigado!</h1>
+        <p class="sub" id="sub">Carregando…</p>
+
+        <div class="receipt" id="receipt" hidden>
+          <dl class="receipt-list">
+            <div>
+              <dt>Nome</dt>
+              <dd id="r-nome">—</dd>
+            </div>
+            <div>
+              <dt>E-mail</dt>
+              <dd id="r-email">—</dd>
+            </div>
+            <div>
+              <dt>Assunto</dt>
+              <dd id="r-assunto">—</dd>
+            </div>
+            <div class="receipt-full">
+              <dt>Mensagem</dt>
+              <dd id="r-mensagem">—</dd>
+            </div>
+          </dl>
+          <p class="receipt-meta" id="r-meta"></p>
+        </div>
+
+        <div class="page-actions">
+          <a class="btn btn-secondary" href="index.html">← Voltar ao formulário</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      var KEY = "praticaCursorUltimoEnvio";
+
+      var assuntoLabels = {
+        duvida: "Dúvida",
+        sugestao: "Sugestão",
+        outro: "Outro",
+      };
+
+      function formatarData(iso) {
+        if (!iso) return "";
+        try {
+          var d = new Date(iso);
+          return d.toLocaleString("pt-BR", {
+            dateStyle: "short",
+            timeStyle: "short",
+          });
+        } catch (e) {
+          return "";
+        }
+      }
+
+      var raw = sessionStorage.getItem(KEY);
+      var data = null;
+      try {
+        data = raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        data = null;
+      }
+
+      var titulo = document.getElementById("titulo");
+      var sub = document.getElementById("sub");
+      var receipt = document.getElementById("receipt");
+      var badge = document.getElementById("badge");
+
+      if (!data || !data.nome) {
+        badge.textContent = "Aviso";
+        titulo.textContent = "Nada para mostrar";
+        sub.textContent =
+          "Abra o formulário, preencha e envie — ou os dados podem ter expirado ao fechar o navegador.";
+      } else {
+        titulo.textContent = "Recebemos sua mensagem, " + data.nome + "!";
+        sub.textContent =
+          "Isto é só uma demo no seu navegador — nenhum servidor guardou esses dados.";
+
+        document.getElementById("r-nome").textContent = data.nome || "—";
+        document.getElementById("r-email").textContent = data.email || "—";
+        document.getElementById("r-assunto").textContent =
+          assuntoLabels[data.assunto] || data.assunto || "—";
+        document.getElementById("r-mensagem").textContent = data.mensagem || "—";
+
+        var meta = document.getElementById("r-meta");
+        if (data.enviadoEm) {
+          meta.textContent = "Registrado em: " + formatarData(data.enviadoEm);
+        } else {
+          meta.textContent = "";
+        }
+
+        receipt.hidden = false;
+      }
+    </script>
+  </body>
+</html>
